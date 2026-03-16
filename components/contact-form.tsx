@@ -12,10 +12,8 @@ export function ContactForm() {
     e.preventDefault()
     setIsSubmitting(true)
     setError(null)
-
     const form = e.currentTarget
     const data = new FormData(form)
-
     try {
       const res = await fetch("/api/send-booking", {
         method: "POST",
@@ -29,15 +27,12 @@ export function ContactForm() {
           message: data.get("message"),
         }),
       })
-
       if (!res.ok) {
         const json = await res.json().catch(() => ({}))
         throw new Error(json.error || "Request failed")
       }
-
       setIsSubmitted(true)
     } catch (err: any) {
-      console.error("Booking submit error:", err)
       setError(err.message || "Failed to send your enquiry. Please try again or call us directly.")
     } finally {
       setIsSubmitting(false)
@@ -47,90 +42,44 @@ export function ContactForm() {
   if (isSubmitted) {
     return (
       <div className="text-center py-16 animate-scale-in">
-        <div className="w-20 h-20 rounded-full bg-[#10b981]/10 flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 className="w-10 h-10 text-[#10b981]" />
+        <div className="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-5">
+          <CheckCircle2 className="w-8 h-8 text-emerald-500" />
         </div>
-        <h3 className="text-2xl font-bold text-[#333333] mb-3">Thank You!</h3>
-        <p className="text-[#666666] max-w-sm mx-auto">
-          We have received your enquiry and will be in touch shortly to discuss your training requirements.
+        <h3 className="text-xl font-bold text-[#1a1a2e] mb-2">Enquiry Received</h3>
+        <p className="text-[#6B6B80] max-w-sm mx-auto text-[15px] leading-relaxed">
+          We will be in touch shortly to discuss your training requirements.
         </p>
       </div>
     )
   }
 
+  const inputClass = "w-full bg-[#F7F7F9] border border-[#E8E8EF] rounded-xl px-4 py-3.5 text-[14.5px] text-[#1a1a2e] placeholder:text-[#9999AA] font-medium focus:outline-none focus:border-[#3B3969] focus:bg-white transition-all duration-200"
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <input
-            id="fullName"
-            name="fullName"
-            placeholder="Full Name *"
-            required
-            className="w-full bg-transparent border-b border-gray-200 py-3 placeholder:text-[#999999] text-[#333333] font-medium focus:outline-none focus:border-[#CB154E] transition-colors rounded-none"
-          />
-        </div>
-        <div>
-          <input
-            id="organisation"
-            name="organisation"
-            placeholder="Organisation"
-            className="w-full bg-transparent border-b border-gray-200 py-3 placeholder:text-[#999999] text-[#333333] font-medium focus:outline-none focus:border-[#CB154E] transition-colors rounded-none"
-          />
-        </div>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input id="fullName" name="fullName" placeholder="Full Name *" required className={inputClass} />
+        <input id="organisation" name="organisation" placeholder="Organisation" className={inputClass} />
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="Email Address *"
-            required
-            className="w-full bg-transparent border-b border-gray-200 py-3 placeholder:text-[#999999] text-[#333333] font-medium focus:outline-none focus:border-[#CB154E] transition-colors rounded-none"
-          />
-        </div>
-        <div>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            placeholder="Phone Number"
-            className="w-full bg-transparent border-b border-gray-200 py-3 placeholder:text-[#999999] text-[#333333] font-medium focus:outline-none focus:border-[#CB154E] transition-colors rounded-none"
-          />
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input id="email" name="email" type="email" placeholder="Email Address *" required className={inputClass} />
+        <input id="phone" name="phone" type="tel" placeholder="Phone Number" className={inputClass} />
       </div>
-      <div>
-        <textarea
-          id="message"
-          name="message"
-          placeholder="Tell us about your training requirements... *"
-          rows={4}
-          required
-          className="w-full bg-transparent border-b border-gray-200 py-3 placeholder:text-[#999999] text-[#333333] font-medium focus:outline-none focus:border-[#CB154E] transition-colors rounded-none resize-none"
-        />
-      </div>
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
+      <input id="participants" name="participants" placeholder="Number of Participants" className={inputClass} />
+      <textarea
+        id="message" name="message"
+        placeholder="Tell us about your training requirements... *"
+        rows={4} required
+        className={`${inputClass} resize-none`}
+      />
+      {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
       <button
         type="submit"
         disabled={isSubmitting}
-        className="group inline-flex items-center justify-center gap-2 py-4 px-8 rounded-full bg-[#CB154E] text-white font-semibold text-base hover:bg-[#a50f3d] transition-colors duration-200 disabled:opacity-70 disabled:cursor-not-allowed mt-4"
+        className="inline-flex items-center justify-center gap-2 w-full h-13 py-4 bg-[#CB154E] text-white text-[14.5px] font-semibold rounded-xl shadow-[0_4px_16px_rgba(203,21,78,0.3)] hover:bg-[#a81040] hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(203,21,78,0.4)] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            Sending...
-          </>
-        ) : (
-          <>
-            Submit Request
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </>
-        )}
+        {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Send Enquiry <ArrowRight className="w-4 h-4" /></>}
       </button>
     </form>
   )
 }
-

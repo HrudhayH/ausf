@@ -1,9 +1,13 @@
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
-import { SectionHeader } from "@/components/section-header"
 import { NewsletterSection } from "@/sections/newsletter"
 import { Quote, Star } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Client Testimonials | First Aid Network Australia",
+  description: "Hear from organisations and individuals across Australia who have experienced our training programs and services.",
+}
 
 const testimonials = [
   {
@@ -73,9 +77,9 @@ const testimonials = [
 
 const stats = [
   { value: "10,000+", label: "Participants Trained" },
-  { value: "500+", label: "Organisations Served" },
-  { value: "98%", label: "Satisfaction Rate" },
-  { value: "15+", label: "Years Experience" },
+  { value: "500+",    label: "Organisations Served" },
+  { value: "98%",     label: "Satisfaction Rate" },
+  { value: "15+",     label: "Years Experience" },
 ]
 
 export default function TestimonialsPage() {
@@ -84,66 +88,58 @@ export default function TestimonialsPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative bg-gradient-to-br from-[#3B3969] via-[#2d2b52] to-[#1e1c3d] py-16 md:py-24 overflow-hidden">
-          <div className="absolute inset-0">
-            <div className="absolute top-20 right-20 w-72 h-72 rounded-full bg-[#CB154E]/[0.06] blur-3xl" />
-            <div className="absolute bottom-10 left-10 w-96 h-96 rounded-full bg-[#3B3969]/30 blur-3xl" />
-          </div>
-          <div className="mx-auto max-w-7xl px-6 lg:px-12 relative">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] text-white text-sm font-semibold mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#CB154E]" />
-              Testimonials
-            </span>
-            <h1 className="text-3xl md:text-5xl font-semibold text-white mb-4 leading-tight">What Our Clients Say</h1>
-            <p className="text-lg text-white/70 max-w-2xl mb-12">
+        <section className="bg-[#0f0e1e] pt-20 pb-14 md:pt-24 md:pb-16 relative overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-[0.04] pointer-events-none"
+            style={{ backgroundImage: "radial-gradient(circle at 1.5px 1.5px, white 1px, transparent 0)", backgroundSize: "28px 28px" }}
+          />
+          <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-[#CB154E]/8 blur-[100px] pointer-events-none" />
+          <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-5 h-[1.5px] bg-[#CB154E]" />
+              <span className="text-[11px] font-bold tracking-[0.18em] text-[#CB154E] uppercase">Testimonials</span>
+              <span className="w-5 h-[1.5px] bg-[#CB154E]" />
+            </div>
+            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight mb-4">
+              What Our Clients Say
+            </h1>
+            <p className="text-white/50 text-[15px] max-w-2xl leading-relaxed mb-10">
               Hear from organisations and individuals across Australia who have experienced our training programs and services.
             </p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {stats.map((stat, i) => (
-                <div key={stat.label} className="relative text-center p-6 rounded-xl bg-white/[0.03] backdrop-blur-sm border border-white/10">
-                  <p className="text-3xl font-semibold text-white">{stat.value}</p>
-                  <p className="text-sm text-white/50 mt-1">{stat.label}</p>
-                  {i < stats.length - 1 && <div className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 w-px h-12 bg-white/[0.06]" />}
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {stats.map((stat) => (
+                <div key={stat.label} className="bg-white/[0.04] border border-white/[0.07] rounded-2xl px-5 py-4 text-center">
+                  <p className="text-2xl font-black text-white">{stat.value}</p>
+                  <p className="text-[11px] text-white/40 font-semibold mt-0.5 tracking-wide uppercase">{stat.label}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Testimonials Grid */}
-        <section className="py-16 md:py-24 bg-[#F7F7FA]">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {testimonials.map((testimonial, index) => (
-                <div key={index} className="bg-white rounded-xl p-7 shadow-sm hover:shadow-lg transition-all duration-300 border border-[#E8E8F0] group">
-                  <Quote className="w-10 h-10 text-[#CB154E]/20 mb-4 group-hover:text-[#CB154E]/40 transition-colors" />
+        {/* Grid */}
+        <section className="py-14 md:py-16 bg-[#F7F7F9]">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {testimonials.map((t, i) => (
+                <div key={i} className="bg-white rounded-2xl border border-[#E8E8EF] p-6 flex flex-col hover:shadow-[0_8px_40px_-8px_rgba(59,57,105,0.12)] hover:border-[#3B3969]/15 transition-all duration-300">
+                  <Quote className="w-8 h-8 text-[#CB154E]/20 mb-3 flex-shrink-0" />
                   <div className="flex gap-1 mb-4">
-                    {Array.from({ length: testimonial.rating }).map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#CB154E] text-[#CB154E]" />
+                    {Array.from({ length: t.rating }).map((_, j) => (
+                      <Star key={j} className="w-3.5 h-3.5 fill-[#CB154E] text-[#CB154E]" />
                     ))}
                   </div>
-                  <blockquote className="text-[#64648c] leading-relaxed mb-6">
-                    &ldquo;{testimonial.content}&rdquo;
+                  <blockquote className="text-[#4B4B60] text-[14px] leading-relaxed flex-1 mb-5">
+                    &ldquo;{t.content}&rdquo;
                   </blockquote>
-                  <div className="pt-4 border-t border-[#E8E8F0]">
-                    <p className="font-semibold text-[#1a1a2e]">{testimonial.author}</p>
-                    <p className="text-sm text-[#64648c]">
-                      {testimonial.role}, {testimonial.organisation}
-                    </p>
+                  <div className="border-t border-[#E8E8EF] pt-4">
+                    <p className="text-[14px] font-bold text-[#1a1a2e]">{t.author}</p>
+                    <p className="text-[12px] text-[#9999AA] mt-0.5">{t.role}, {t.organisation}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="py-16 md:py-24 bg-gradient-to-br from-[#3B3969] to-[#1e1c3d] text-white">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12 text-center">
-            <h2 className="text-3xl font-semibold mb-4">Join Our Growing Community</h2>
-            <p className="text-lg text-white/70 max-w-2xl mx-auto">
-              Experience the same high-quality training that has earned us praise from organisations across Australia.
-            </p>
           </div>
         </section>
 
