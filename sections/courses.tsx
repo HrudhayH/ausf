@@ -1,99 +1,137 @@
 "use client"
 
+import { useRef, useEffect } from "react"
 import Link from "next/link"
 import { ArrowRight, Heart, Shield, GraduationCap } from "lucide-react"
 
 const courses = [
   {
     code: "HLTAID009",
-    title: "Provide Cardiopulmonary Resuscitation",
-    short: "CPR",
-    desc: "Learn to perform CPR on adults, children and infants. Covers the DRSABCD action plan, rescue breaths, chest compressions and AED use in line with Australian Resuscitation Council guidelines.",
-    href: "/services/cpr-training",
-    Icon: Heart,
-    renewal: "12 months",
-    duration: "~3–4 hours",
+    title: "Provide Cardiopulmonary Resuscitation (CPR)",
+    description: "This course covers the essential skills needed to perform CPR in line with Australian Resuscitation Council guidelines. Participants will learn to respond to cardiac emergencies, perform chest compressions and rescue breaths, and use an automated external defibrillator (AED).",
+    href: "/courses/hltaid009",
+    icon: Heart,
+    delivery: "Face-to-face & blended",
   },
   {
     code: "HLTAID011",
-    title: "Provide First Aid",
-    short: "First Aid",
-    desc: "Australia's most common first aid qualification. Covers all CPR elements plus management of bleeding, burns, fractures, asthma, anaphylaxis, stroke and more.",
-    href: "/services/provide-first-aid",
-    Icon: Shield,
-    renewal: "3 years",
-    duration: "~6–8 hours",
+    title: "Provide First Aid (Including CPR)",
+    description: "This comprehensive course includes all elements of HLTAID009 plus additional first aid skills. Participants will learn to manage a range of common emergencies including bleeding, burns, fractures, and medical conditions like asthma or anaphylaxis.",
+    href: "/courses/hltaid011",
+    icon: Shield,
+    delivery: "Face-to-face & blended",
   },
   {
     code: "HLTAID012",
-    title: "Provide First Aid in an Education & Care Setting",
-    short: "Education",
-    desc: "Tailored for childcare, early education and school staff. Covers paediatric first aid, infant CPR, anaphylaxis action plans and ACECQA compliance requirements.",
-    href: "/services/first-aid-education-care",
-    Icon: GraduationCap,
-    renewal: "3 years",
-    duration: "~8 hours",
+    title: "Provide First Aid in an Education and Care Setting",
+    description: "This course is tailored for those working in childcare, early education, and school settings. It covers first aid response to infants and children, including asthma, anaphylaxis, and other childhood-specific emergencies.",
+    href: "/courses/hltaid012",
+    icon: GraduationCap,
+    delivery: "Face-to-face & blended",
   },
 ]
 
-export function CoursesSection() {
+function CourseCard({ course, index }: { course: typeof courses[number]; index: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const Icon = course.icon
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) { el.classList.add("visible"); observer.disconnect() }
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section className="bg-[#F4F2EF] py-16 md:py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-10">
-          <p className="overline mb-4">Accredited Courses</p>
-          <h2 className="text-3xl md:text-4xl font-black text-[#0D0D0D] leading-tight tracking-tight">
-            Our training programs.
-          </h2>
+    <div
+      ref={ref}
+      className="reveal-section group flex flex-col bg-white rounded-2xl border border-gray-200 hover:border-[#CB154E]/30 hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden"
+      style={{ animationDelay: `${index * 120}ms` }}
+    >
+      <div className="p-7 flex flex-col flex-1">
+        {/* Icon */}
+        <div className="w-14 h-14 rounded-xl bg-[#CB154E]/10 flex items-center justify-center mb-6 group-hover:bg-[#CB154E]/15 transition-colors duration-300">
+          <Icon className="w-7 h-7 text-[#CB154E] stroke-[1.6]" />
         </div>
 
-        {/* Course list — editorial numbered layout */}
-        <div className="space-y-px bg-[#E2DFD8]">
-          {courses.map(({ code, title, short, desc, href, Icon, renewal, duration }, i) => (
-            <div key={code} className="group grid md:grid-cols-[64px_1fr_auto] gap-6 items-start bg-white hover:bg-[#F4F2EF] transition-colors p-6 md:p-8">
-              {/* Number */}
-              <div className="hidden md:flex items-center justify-center w-10 h-10 rounded-md bg-[#F4F2EF] group-hover:bg-white border border-[#E2DFD8] transition-colors mt-0.5">
-                <span className="text-[13px] font-black text-[#0D0D0D]/30">{String(i + 1).padStart(2, "0")}</span>
-              </div>
+        {/* Code badge */}
+        <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#3B3969]/10 text-[#3B3969] text-[10px] font-bold tracking-widest uppercase mb-3">
+          {course.code}
+        </span>
 
-              {/* Content */}
-              <div>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="text-[10.5px] font-black tracking-[0.16em] text-[#3B3969] uppercase bg-[#3B3969]/8 px-2.5 py-1 rounded-sm">{code}</span>
-                  <span className="text-[10.5px] font-bold tracking-[0.1em] text-white bg-[#CB154E] px-2.5 py-1 rounded-sm uppercase">{short}</span>
-                </div>
-                <h3 className="text-[16px] font-bold text-[#0D0D0D] leading-snug mb-2 group-hover:text-[#CB154E] transition-colors">
-                  {title}
-                </h3>
-                <p className="text-[13.5px] text-[#0D0D0D]/50 leading-relaxed max-w-2xl mb-4">{desc}</p>
-                <div className="flex flex-wrap gap-4 text-[12px] text-[#0D0D0D]/40 font-medium">
-                  <span>Duration: <strong className="text-[#0D0D0D]/60">{duration}</strong></span>
-                  <span>Renewal: <strong className="text-[#0D0D0D]/60">{renewal}</strong></span>
-                  <span>Delivery: <strong className="text-[#0D0D0D]/60">Face-to-face & blended</strong></span>
-                </div>
-              </div>
+        {/* Title */}
+        <h3 className="text-lg font-bold text-[#1a1a2e] leading-snug mb-3">
+          {course.title}
+        </h3>
 
-              {/* CTA */}
-              <div className="flex flex-col items-end gap-3 md:pt-1">
-                <div className="w-10 h-10 rounded-md bg-[#F4F2EF] border border-[#E2DFD8] flex items-center justify-center group-hover:bg-[#CB154E] group-hover:border-[#CB154E] transition-all duration-200">
-                  <Icon className="w-4.5 h-4.5 text-[#0D0D0D]/40 group-hover:text-white transition-colors" style={{ width: "18px", height: "18px" }} />
-                </div>
-                <Link
-                  href={href}
-                  className="flex items-center gap-1 text-[12px] font-bold text-[#CB154E] whitespace-nowrap hover:gap-2 transition-all duration-200"
-                >
-                  Details <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </div>
+        {/* Description */}
+        <p className="text-sm text-[#666666] leading-relaxed flex-1 mb-6">
+          {course.description}
+        </p>
+
+        {/* Delivery note */}
+        <p className="text-xs text-[#999] mb-5">
+          <span className="font-semibold text-[#555]">Delivery:</span> {course.delivery}
+        </p>
+
+        {/* Divider */}
+        <div className="border-t border-gray-100 mb-5" />
+
+        {/* CTA */}
+        <Link
+          href={course.href}
+          className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#3B3969] text-white text-sm font-semibold hover:bg-[#CB154E] transition-colors duration-300"
+        >
+          Learn More <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+export function CoursesSection() {
+  const headingRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = headingRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) { el.classList.add("visible"); observer.disconnect() }
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <section className="py-[60px] md:py-[80px] bg-[#F5F5F7]">
+      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+
+        {/* Section heading */}
+        <div ref={headingRef} className="reveal-section mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#1a1a2e] leading-tight mb-4">
+            Our <span className="text-[#CB154E]">Courses</span> &amp; Training Programs
+          </h2>
+          <p className="text-[#666666] max-w-2xl leading-relaxed">
+            In partnership with Healthcorp (RTO 91222), our accredited training programs equip you with the knowledge and practical skills to respond confidently in emergency situations.
+          </p>
+        </div>
+
+        {/* Cards */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {courses.map((course, index) => (
+            <CourseCard key={course.code} course={course} index={index} />
           ))}
         </div>
 
-        {/* Footer note */}
-        <p className="mt-5 text-[12.5px] text-[#0D0D0D]/40 text-center">
-          All courses delivered in partnership with Healthcorp (RTO 91222). Qualifications are nationally recognised.
-        </p>
       </div>
     </section>
   )

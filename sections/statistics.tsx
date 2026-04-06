@@ -1,125 +1,150 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { Heart, Activity, Home, ArrowRight, type LucideIcon } from "lucide-react"
 
-function Counter({ end, suffix = "", prefix = "" }: { end: number; suffix?: string; prefix?: string }) {
-  const [n, setN] = useState(0)
-  const ref = useRef<HTMLSpanElement>(null)
-  const ran = useRef(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !ran.current) {
-        ran.current = true
-        const dur = 1600; const steps = 55; const inc = end / steps; let cur = 0
-        const t = setInterval(() => {
-          cur += inc
-          if (cur >= end) { setN(end); clearInterval(t) } else setN(Math.floor(cur))
-        }, dur / steps)
-      }
-    }, { threshold: 0.4 })
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [end])
-  return <span ref={ref} className="counter-value">{prefix}{n.toLocaleString()}{suffix}</span>
+interface Statistic {
+  icon: LucideIcon
+  value: string
+  numericValue: number
+  label: string
+  suffix?: string
+  prefix?: string
 }
 
-const facts = [
+const statistics: Statistic[] = [
   {
-    stat: 32000, suffix: "+", label: "Cardiac arrests in Australia every year",
-    note: "One of the highest rates in the developed world — mostly without warning.",
-    accent: true,
+    icon: Heart,
+    value: "30,000+",
+    numericValue: 30000,
+    label: "Australians experience cardiac arrest outside hospital each year",
+    suffix: "+",
   },
   {
-    stat: 10, suffix: "%", label: "Current out-of-hospital cardiac arrest survival rate",
-    note: "Because trained bystanders rarely reach victims in time.",
-    accent: false,
+    icon: Home,
+    value: "70%",
+    numericValue: 70,
+    label: "Of cardiac arrests occur at home",
+    suffix: "%",
   },
   {
-    stat: 80, suffix: "%", label: "Happen at home, not in hospitals",
-    note: "The first responder is usually a family member — not a paramedic.",
-    accent: false,
-  },
-  {
-    stat: 70, suffix: "%", label: "Survival rate possible with early CPR + AED",
-    note: "When defibrillated within 3–5 minutes of collapse.",
-    accent: true,
+    icon: Activity,
+    value: "70%",
+    numericValue: 70,
+    label: "Survival rate increase when early CPR and defibrillation are provided",
+    suffix: "%",
+    prefix: "",
   },
 ]
 
-export function StatisticsSection() {
-  return (
-    <section className="bg-[#F4F2EF] py-16 md:py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+function AnimatedCounter({ target, suffix = "", prefix = "" }: { target: number; suffix?: string; prefix?: string }) {
+  const [count, setCount] = useState(0)
+  const ref = useRef<HTMLSpanElement>(null)
+  const hasAnimated = useRef(false)
 
-        {/* Header row */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
-          <div>
-            <p className="overline mb-4">Why It Matters</p>
-            <h2 className="text-3xl md:text-4xl font-black text-[#0D0D0D] leading-tight tracking-tight">
-              The statistics behind<br />first aid training.
-            </h2>
-          </div>
-          <p className="text-[14.5px] text-[#0D0D0D]/50 leading-relaxed max-w-sm">
-            Every number here is a real person. Understanding the scale of the problem
-            is the first step to changing it.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true
+          const duration = 2000
+          const steps = 60
+          const increment = target / steps
+          let current = 0
+          const timer = setInterval(() => {
+            current += increment
+            if (current >= target) {
+              setCount(target)
+              clearInterval(timer)
+            } else {
+              setCount(Math.floor(current))
+            }
+          }, duration / steps)
+        }
+      },
+      { threshold: 0.3 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [target])
+
+  return (
+    <span ref={ref}>
+      {prefix}{count.toLocaleString()}{suffix}
+    </span>
+  )
+}
+
+export function StatisticsSection() {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("visible")
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <section className="relative py-[60px] md:py-[80px] bg-[#F5F5F5]">
+      <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
+        
+        {/* Section Header */}
+        <div className="text-center mb-[32px] max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#3B3969] mb-[12px] tracking-tight">
+            Why First Aid Matters
+          </h2>
+          <p className="text-lg text-gray-600 leading-relaxed">
+            Learning CPR and first aid empowers individuals to take action during critical moments when every second counts.
           </p>
         </div>
 
-        {/* Stat cards — horizontal scroll on mobile */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {facts.map(({ stat, suffix, label, note, accent }) => (
-            <div
-              key={label}
-              className={`relative rounded-xl p-6 flex flex-col gap-4 overflow-hidden ${
-                accent
-                  ? "bg-[#0D0D0D] text-white"
-                  : "bg-white border border-[#E2DFD8]"
-              }`}
-            >
-              {/* Watermark number */}
-              <span
-                className={`absolute -bottom-3 -right-1 text-[80px] font-black leading-none select-none pointer-events-none ${
-                  accent ? "text-white/[0.04]" : "text-[#0D0D0D]/[0.04]"
-                }`}
+        {/* Stats Cards Grid */}
+        <div ref={ref} className="reveal-section grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {statistics.map((stat, index) => {
+            const Icon = stat.icon
+            return (
+              <div
+                key={index}
+                className="bg-white rounded-2xl p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1 flex flex-col items-start"
               >
-                {stat.toLocaleString()}
-              </span>
-
-              {accent && <div className="w-6 h-0.5 bg-[#CB154E]" />}
-              {!accent && <div className="w-6 h-0.5 bg-[#3B3969]/30" />}
-
-              <p className={`text-5xl font-black leading-none tracking-tight ${accent ? "text-white" : "text-[#0D0D0D]"}`}>
-                <Counter end={stat} suffix={suffix} />
-              </p>
-              <div>
-                <p className={`text-[14px] font-bold leading-snug mb-1.5 ${accent ? "text-white" : "text-[#0D0D0D]"}`}>
-                  {label}
-                </p>
-                <p className={`text-[12.5px] leading-relaxed ${accent ? "text-white/45" : "text-[#0D0D0D]/45"}`}>
-                  {note}
+                <div className="w-14 h-14 rounded-full bg-[#CB154E]/10 flex items-center justify-center mb-6">
+                  <Icon className="w-7 h-7 text-[#CB154E]" />
+                </div>
+                <div className="mb-3">
+                  <p className="text-[2.5rem] font-bold text-[#3B3969] tracking-tight leading-none">
+                    <AnimatedCounter target={stat.numericValue} suffix={stat.suffix} prefix={stat.prefix} />
+                  </p>
+                </div>
+                <p className="text-base text-gray-600 leading-relaxed font-medium">
+                  {stat.label}
                 </p>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
-        {/* CTA strip */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-5 rounded-xl bg-[#0D0D0D]">
-          <p className="text-[14px] text-white/60 font-medium">
-            Don't wait. Being trained in CPR could save someone you love.
-          </p>
-          <Link
+        {/* View Statistics Button */}
+        <div className="flex justify-center">
+          <a
             href="/statistics"
-            className="flex items-center gap-2 text-[13px] font-bold text-[#CB154E] hover:text-white transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#CB154E] hover:bg-[#CB154E]/90 text-white font-semibold transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
           >
-            See full statistics <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+            View Statistics
+            <ArrowRight className="w-5 h-5" />
+          </a>
         </div>
-
       </div>
     </section>
   )

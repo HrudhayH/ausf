@@ -3,189 +3,211 @@
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, ChevronDown, ArrowRight, Phone } from "lucide-react"
+import {
+  Menu, X, ChevronDown,
+} from "lucide-react"
 import logo from "@/public/images/logo.png"
+import { Button } from "@/components/ui/button"
 
 const services = [
-  { name: "HLTAID009 – Provide CPR",                  href: "/services/cpr-training" },
-  { name: "HLTAID011 – Provide First Aid",             href: "/services/provide-first-aid" },
+  { name: "HLTAID009 – Provide CPR", href: "/services/cpr-training" },
+  { name: "HLTAID011 – Provide First Aid", href: "/services/provide-first-aid" },
   { name: "HLTAID012 – First Aid in Education & Care", href: "/services/first-aid-education-care" },
-  { name: "Anaphylaxis & Asthma Management",           href: "/services/anaphylaxis-asthma-training" },
-  { name: "RAMOAP Training for NSW Teachers",          href: "/services/ramoap-training" },
-  { name: "Community Clinical Awareness",              href: "/services/community-clinical-awareness" },
-  { name: "Drug and Alcohol Testing",                  href: "/services/drug-alcohol-testing" },
-  { name: "Event Medics & On-Site Support",            href: "/services/event-medics" },
-  { name: "Custom & Tailored Training",                href: "/services/custom-training" },
+  { name: "Anaphylaxis & Asthma Management", href: "/services/anaphylaxis-asthma-training" },
+  { name: "RAMOAP Training for NSW Teachers", href: "/services/ramoap-training" },
+  { name: "Community Clinical Awareness", href: "/services/community-clinical-awareness" },
+  { name: "Drug and Alcohol Testing", href: "/services/drug-alcohol-testing" },
+  { name: "Event Medics & On-Site Support", href: "/services/event-medics" },
+  { name: "Custom & Tailored Training", href: "/services/custom-training" },
 ]
 
-const nav = [
-  { label: "Home",       href: "/",          sub: null },
-  { label: "Services",   href: "/services",  sub: services },
-  { label: "Events",     href: "/events",    sub: null },
-  { label: "Statistics", href: "/statistics",sub: null },
-  { label: "About",      href: "/about",     sub: null },
-  { label: "Contact",    href: "/contact",   sub: null },
+type ServiceItem = typeof services[number]
+
+const navigation = [
+  { name: "Home", href: "/", dropdown: null as null | ServiceItem[], isServices: false },
+  { name: "Services", href: "/services", dropdown: services as ServiceItem[], isServices: true },
+  { name: "Events", href: "/events", dropdown: null, isServices: false },
+  { name: "Statistics", href: "/statistics", dropdown: null, isServices: false },
+  { name: "About Us", href: "/about", dropdown: null, isServices: false },
+  { name: "Contact", href: "/contact", dropdown: null, isServices: false },
 ]
+
+/* ── Compact 2-column dropdown (Services — click only, no icons) ── */
+function ServicesDropdown({ items, isOpen }: { items: ServiceItem[]; isOpen: boolean }) {
+  if (!isOpen) return null
+
+  return (
+    <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 z-50 animate-slide-down">
+      <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] border border-white/40 p-3 w-[460px]">
+        <div className="grid grid-cols-2 gap-2">
+          {items.map(({ name, href }) => (
+            <Link
+              key={name}
+              href={href}
+              className="block px-4 py-3 rounded-xl text-sm text-[#333333] hover:bg-[#3B3969]/5 hover:text-[#3B3969] transition-all duration-200 font-semibold leading-relaxed"
+            >
+              {name}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function Navbar() {
-  const [open, setOpen]       = useState(false)
-  const [drop, setDrop]       = useState(false)
-  const [mobSub, setMobSub]   = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const dropRef = useRef<HTMLDivElement>(null)
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
+  const [mobileAccordion, setMobileAccordion] = useState<string | null>(null)
+  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    const handleScroll = () => setScrolled(window.scrollY > 20)
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
   useEffect(() => {
-    const outside = (e: MouseEvent) => {
-      if (dropRef.current && !dropRef.current.contains(e.target as Node)) setDrop(false)
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setActiveDropdown(null)
+      }
     }
-    document.addEventListener("mousedown", outside)
-    return () => document.removeEventListener("mousedown", outside)
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
   return (
-    <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-white/96 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.06)]"
-            : "bg-white/96 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.06)]"
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${scrolled
+          ? "bg-white/90 backdrop-blur-lg shadow-sm border-b border-gray-100"
+          : "bg-white/70 backdrop-blur-md border-b border-transparent"
         }`}
+    >
+      <nav
+        ref={navRef}
+        className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8"
       >
-        {/* Top strip */}
-        <div className="hidden lg:flex items-center justify-between bg-[#0D0D0D] px-8 py-1.5 text-[11px] text-white/50">
-          <span className="tracking-wide">Nationally recognised training — Healthcorp RTO 91222</span>
-          <a href="tel:1300FIRSTAID" className="flex items-center gap-1.5 text-white/70 hover:text-white transition-colors font-semibold">
-            <Phone className="w-3 h-3" /> 1300 FIRST AID
-          </a>
+        {/* Logo */}
+        <div className="flex lg:flex-1">
+          <Link href="/" className="-m-1.5 p-1.5">
+            <Image
+              src={logo}
+              alt="First Aid Network Australia"
+              className="h-[45px] lg:h-[55px] w-auto object-contain transition-transform hover:scale-105 duration-300"
+              width={200}
+              height={55}
+              priority
+            />
+          </Link>
         </div>
 
-        <nav className="mx-auto max-w-7xl flex h-16 items-center justify-between px-6 lg:px-8">
-          {/* Logo */}
-          <Link href="/" className="flex-shrink-0">
-            <Image src={logo} alt="First Aid Network Australia" className="h-9 w-auto" width={160} height={36} priority />
-          </Link>
+        {/* Mobile button */}
+        <div className="flex lg:hidden">
+          <button
+            type="button"
+            className="-m-2.5 inline-flex items-center justify-center rounded-full p-2.5 text-[#333333] hover:bg-[#3B3969]/5 transition-colors"
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <span className="sr-only">Open main menu</span>
+            <Menu className="h-6 w-6" />
+          </button>
+        </div>
 
-          {/* Desktop links */}
-          <ul className="hidden lg:flex items-center gap-0.5">
-            {nav.map((item) => (
-              <li key={item.label} className="relative" ref={item.sub ? dropRef : undefined}>
-                {item.sub ? (
+        {/* Desktop nav */}
+        <div className="hidden lg:flex lg:gap-x-2">
+          {navigation.map((item) => {
+            const hasDropdown = !!item.dropdown
+            const isOpen = activeDropdown === item.name
+
+            return (
+              <div
+                key={item.name}
+                className="relative"
+              >
+                {hasDropdown ? (
                   <button
-                    onClick={() => setDrop(p => !p)}
-                    className={`flex items-center gap-1 px-3.5 py-2 text-[13px] font-semibold rounded-md transition-colors ${
-                      drop ? "text-[#CB154E]" : "text-[#0D0D0D]/70 hover:text-[#0D0D0D]"
-                    }`}
+                    onClick={() => setActiveDropdown(prev => (prev === item.name ? null : item.name))}
+                    className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold rounded-full transition-all duration-200 ${isOpen
+                        ? "text-[#3B3969] bg-[#3B3969]/5"
+                        : "text-[#333333] hover:text-[#3B3969] hover:bg-[#3B3969]/5"
+                      }`}
                   >
-                    {item.label}
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${drop ? "rotate-180" : ""}`} />
+                    {item.name}
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                   </button>
                 ) : (
                   <Link
                     href={item.href}
-                    className="block px-3.5 py-2 text-[13px] font-semibold text-[#0D0D0D]/70 hover:text-[#0D0D0D] rounded-md transition-colors"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold rounded-full transition-all duration-200 text-[#333333] hover:text-[#3B3969] hover:bg-[#3B3969]/5"
                   >
-                    {item.label}
+                    {item.name}
                   </Link>
                 )}
 
-                {/* Dropdown */}
-                {item.sub && drop && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
-                    <div className="bg-white border border-[#E2DFD8] rounded-xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.16)] p-2 w-[480px]">
-                      <div className="grid grid-cols-2 gap-0.5">
-                        {services.map((s) => (
-                          <Link
-                            key={s.name}
-                            href={s.href}
-                            onClick={() => setDrop(false)}
-                            className="flex items-start gap-2.5 px-3.5 py-3 rounded-lg text-[13px] font-medium text-[#0D0D0D]/70 hover:text-[#0D0D0D] hover:bg-[#F4F2EF] transition-colors leading-snug"
-                          >
-                            <span className="mt-[5px] w-1.5 h-1.5 rounded-full bg-[#CB154E] flex-shrink-0" />
-                            {s.name}
-                          </Link>
-                        ))}
-                      </div>
-                      <div className="mt-1.5 pt-1.5 border-t border-[#E2DFD8]">
-                        <Link
-                          href="/services"
-                          onClick={() => setDrop(false)}
-                          className="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[13px] font-bold text-[#CB154E] hover:bg-[#CB154E]/5 transition-colors"
-                        >
-                          View all services <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
+                {item.isServices && item.dropdown && (
+                  <ServicesDropdown items={item.dropdown as ServiceItem[]} isOpen={isOpen} />
                 )}
-              </li>
-            ))}
-          </ul>
+              </div>
+            )
+          })}
+        </div>
 
-          {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/book-training"
-              className="flex items-center gap-2 h-9 px-5 bg-[#CB154E] text-white text-[13px] font-bold rounded-md hover:bg-[#a81040] transition-colors shadow-[0_2px_12px_rgba(203,21,78,0.3)]"
-            >
-              Book Training <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setOpen(true)}
-            className="lg:hidden flex items-center justify-center w-9 h-9 rounded-md text-[#0D0D0D] hover:bg-[#F4F2EF] transition-colors"
+        {/* CTA */}
+        <div className="hidden lg:flex lg:flex-1 lg:justify-end">
+          <Button
+            asChild
+            className="bg-[#CB154E] hover:bg-[#a50f3d] text-white font-semibold rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 px-7 h-11 text-sm"
           >
-            <Menu className="w-5 h-5" />
-          </button>
-        </nav>
-      </header>
+            <Link href="/book-training">Book Training</Link>
+          </Button>
+        </div>
+      </nav>
 
-      {/* Spacer for fixed header */}
-      <div className="h-[calc(64px+28px)] lg:h-[calc(64px+28px)]" />
-
-      {/* Mobile drawer */}
-      {open && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 right-0 w-[min(100vw,360px)] bg-white flex flex-col shadow-2xl">
-            {/* Header */}
-            <div className="flex items-center justify-between h-16 px-5 border-b border-[#E2DFD8]">
-              <Image src={logo} alt="First Aid Network Australia" className="h-8 w-auto" width={140} height={32} />
-              <button onClick={() => setOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-[#F4F2EF] transition-colors">
-                <X className="w-4.5 h-4.5 text-[#0D0D0D]" />
-              </button>
-            </div>
-
-            {/* Links */}
-            <div className="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
-              {nav.map((item) => (
-                <div key={item.label}>
-                  {item.sub ? (
+      {/* ── Mobile menu ── */}
+      <div className={`lg:hidden ${mobileMenuOpen ? "fixed inset-0 z-50" : "hidden"}`}>
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <div className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-200 animate-slide-in">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="-m-1.5 p-1.5" onClick={() => setMobileMenuOpen(false)}>
+              <Image src={logo} alt="First Aid Network Australia" className="h-[40px] w-auto" width={200} height={40} />
+            </Link>
+            <button
+              type="button"
+              className="-m-2.5 rounded-lg p-2.5 text-[#333333] hover:bg-[#F5F5F5] transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span className="sr-only">Close menu</span>
+              <X className="h-6 w-6" />
+            </button>
+          </div>
+          <div className="mt-8 flow-root">
+            <div className="space-y-1">
+              {navigation.map((item) => (
+                <div key={item.name}>
+                  {item.dropdown ? (
                     <>
                       <button
-                        onClick={() => setMobSub(p => !p)}
-                        className="w-full flex items-center justify-between px-4 py-3 text-[15px] font-semibold text-[#0D0D0D] rounded-lg hover:bg-[#F4F2EF] transition-colors"
+                        onClick={() => setMobileAccordion(mobileAccordion === item.name ? null : item.name)}
+                        className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-base font-medium text-[#333333] hover:bg-[#F5F5F5] transition-colors"
                       >
-                        {item.label}
-                        <ChevronDown className={`w-4 h-4 text-[#8A8A9A] transition-transform duration-200 ${mobSub ? "rotate-180 text-[#CB154E]" : ""}`} />
+                        {item.name}
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${mobileAccordion === item.name ? "rotate-180" : ""}`} />
                       </button>
-                      {mobSub && (
-                        <div className="ml-4 mt-0.5 space-y-0.5">
-                          {services.map((s) => (
+                      {mobileAccordion === item.name && (
+                        <div className="ml-4 space-y-1 animate-slide-down">
+                          {item.dropdown.map((subItem) => (
                             <Link
-                              key={s.name}
-                              href={s.href}
-                              onClick={() => setOpen(false)}
-                              className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium text-[#0D0D0D]/60 hover:text-[#0D0D0D] hover:bg-[#F4F2EF] rounded-lg transition-colors"
+                              key={subItem.name}
+                              href={subItem.href}
+                              className="block rounded-lg px-4 py-2.5 text-sm text-[#666666] hover:bg-[#F5F5F5] hover:text-[#3B3969] transition-colors"
+                              onClick={() => setMobileMenuOpen(false)}
                             >
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#CB154E]" /> {s.name}
+                              {subItem.name}
                             </Link>
                           ))}
                         </div>
@@ -194,32 +216,23 @@ export function Navbar() {
                   ) : (
                     <Link
                       href={item.href}
-                      onClick={() => setOpen(false)}
-                      className="block px-4 py-3 text-[15px] font-semibold text-[#0D0D0D] rounded-lg hover:bg-[#F4F2EF] transition-colors"
+                      className="block rounded-lg px-4 py-3 text-base font-medium text-[#333333] hover:bg-[#F5F5F5] hover:text-[#3B3969] transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
                     >
-                      {item.label}
+                      {item.name}
                     </Link>
                   )}
                 </div>
               ))}
             </div>
-
-            {/* Footer CTAs */}
-            <div className="p-4 border-t border-[#E2DFD8] space-y-2">
-              <Link
-                href="/book-training"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 w-full h-12 bg-[#CB154E] text-white text-[14px] font-bold rounded-lg hover:bg-[#a81040] transition-colors"
-              >
-                Book Training <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a href="tel:1300FIRSTAID" className="flex items-center justify-center gap-2 w-full h-12 border-2 border-[#E2DFD8] text-[#0D0D0D] text-[14px] font-bold rounded-lg hover:border-[#0D0D0D] transition-colors">
-                <Phone className="w-4 h-4" /> 1300 FIRST AID
-              </a>
+            <div className="mt-8 pt-6 border-t border-gray-200">
+              <Button asChild className="w-full bg-[#CB154E] hover:bg-[#a50f3d] text-white font-semibold rounded-full py-6 text-base">
+                <Link href="/book-training" onClick={() => setMobileMenuOpen(false)}>Book Training</Link>
+              </Button>
             </div>
           </div>
         </div>
-      )}
-    </>
+      </div>
+    </header>
   )
 }

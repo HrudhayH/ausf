@@ -1,43 +1,98 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { SectionHeader } from "@/components/section-header"
 import { ContactForm } from "@/components/contact-form"
 import { Phone, Mail, Clock, MapPin } from "lucide-react"
 
-const contactItems = [
-  { Icon: Phone, title: "Call Us", value: "1300 FIRST AID" },
-  { Icon: Mail, title: "Email Us", value: "info@firstaidnetwork.com.au" },
-  { Icon: Clock, title: "Flexible Scheduling", value: "Weekdays, weekends & evenings" },
-  { Icon: MapPin, title: "Australia Wide", value: "Servicing all of Australia" },
-]
-
 export function BookingSection() {
+  const ref = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("visible")
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section className="py-14 md:py-16 bg-white">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <SectionHeader
-          badge="Get Started"
-          title="Book Your First Aid Training Today"
-          description="Ready to upskill your team? Fill out the form and we'll be in touch to discuss your training requirements."
-        />
-        <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
+    <section
+      ref={ref}
+      className="py-[60px] md:py-[80px] relative overflow-hidden reveal-section"
+      style={{
+        background: "linear-gradient(135deg, #3B3969 0%, #2a2850 60%, #1e1c3d 100%)",
+      }}
+    >
+      {/* Decorative elements */}
+      <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-[#CB154E]/10 blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-white/5 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 lg:px-8">
+        <div className="text-center mb-14">
+          <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-sm text-white/90 text-sm font-semibold mb-5 tracking-wide">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#CB154E]" />
+            Get Started
+          </span>
+          <h2 className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-white leading-tight tracking-tight">
+            Book Your First Aid Training Today
+          </h2>
+          <p className="mt-5 text-lg text-white/60 leading-relaxed max-w-2xl mx-auto">
+            Ready to upskill your team? Fill out the form and we&apos;ll be in touch to discuss your training requirements.
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-5 gap-12">
           {/* Contact info */}
-          <div className="lg:col-span-2 space-y-4">
-            {contactItems.map(({ Icon, title, value }) => (
-              <div key={title} className="flex items-start gap-4 p-5 rounded-2xl bg-[#F7F7F9] border border-[#E8E8EF]">
-                <div className="w-10 h-10 rounded-xl bg-[#CB154E]/10 flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-4.5 h-4.5 text-[#CB154E]" />
-                </div>
-                <div>
-                  <p className="text-[11px] font-bold tracking-[0.12em] text-[#9999AA] uppercase mb-0.5">{title}</p>
-                  <p className="text-[14.5px] font-semibold text-[#1a1a2e]">{value}</p>
-                </div>
+          <div className="lg:col-span-2 space-y-8">
+            <div className="flex items-start gap-4 group">
+              <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#CB154E] transition-colors duration-300">
+                <Phone className="w-5 h-5 text-white" />
               </div>
-            ))}
+              <div>
+                <h4 className="font-semibold text-white mb-1">Call Us</h4>
+                <p className="text-white/60">1300 FIRST AID</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 group">
+              <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#CB154E] transition-colors duration-300">
+                <Mail className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-1">Email Us</h4>
+                <p className="text-white/60">info@firstaidnetwork.com.au</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 group">
+              <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#CB154E] transition-colors duration-300">
+                <Clock className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-1">Flexible Scheduling</h4>
+                <p className="text-white/60">Weekdays, weekends & evenings available</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 group">
+              <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#CB154E] transition-colors duration-300">
+                <MapPin className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-1">Australia Wide</h4>
+                <p className="text-white/60">Servicing all of Australia</p>
+              </div>
+            </div>
           </div>
 
-          {/* Form */}
-          <div className="lg:col-span-3 bg-white rounded-2xl border border-[#E8E8EF] p-7 md:p-8 shadow-[0_4px_24px_-4px_rgba(59,57,105,0.08)]">
+          {/* Contact form */}
+          <div className="lg:col-span-3 bg-white rounded-3xl p-7 md:p-10 shadow-2xl">
             <ContactForm />
           </div>
         </div>
